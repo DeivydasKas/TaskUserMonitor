@@ -11,12 +11,11 @@ namespace TaskUserMonitor.Services
     {
         private readonly HttpClient _httpClient;
 
-        public HttpPlayGroundService()
+        public HttpPlayGroundService(IHttpClientFactory httpClientFactory)
         {
-            _httpClient = new HttpClient
-            {
-                BaseAddress = new Uri("https://dummyjson.com/")
-            };
+            _httpClient = httpClientFactory.CreateClient("DummyJsonClient");
+
+  
         }
 
         public void SetBearerToken(string token)

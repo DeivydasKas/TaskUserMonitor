@@ -50,6 +50,9 @@
             btnPost = new Button();
             btnPut = new Button();
             btnPatch = new Button();
+            comboBox1 = new ComboBox();
+            cmbSort = new ComboBox();
+            label3 = new Label();
             ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
@@ -246,11 +249,40 @@
             btnPatch.Text = "Patch";
             btnPatch.UseVisualStyleBackColor = true;
             // 
+            // comboBox1
+            // 
+            comboBox1.FormattingEnabled = true;
+            comboBox1.Location = new Point(0, 0);
+            comboBox1.Name = "comboBox1";
+            comboBox1.Size = new Size(121, 23);
+            comboBox1.TabIndex = 22;
+            // 
+            // cmbSort
+            // 
+            cmbSort.FormattingEnabled = true;
+            cmbSort.Location = new Point(65, 323);
+            cmbSort.Name = "cmbSort";
+            cmbSort.Size = new Size(121, 23);
+            cmbSort.TabIndex = 23;
+            cmbSort.SelectedIndexChanged += cmbSort_SelectedIndexChanged;
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Location = new Point(12, 326);
+            label3.Name = "label3";
+            label3.Size = new Size(28, 15);
+            label3.TabIndex = 24;
+            label3.Text = "Sort";
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1396, 619);
+            Controls.Add(label3);
+            Controls.Add(cmbSort);
+            Controls.Add(comboBox1);
             Controls.Add(btnPatch);
             Controls.Add(btnPut);
             Controls.Add(btnPost);
@@ -304,5 +336,8 @@
         private Button btnPost;
         private Button btnPut;
         private Button btnPatch;
+        private ComboBox comboBox1;
+        private ComboBox cmbSort;
+        private Label label3;
     }
 }

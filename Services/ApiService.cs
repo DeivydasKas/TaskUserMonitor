@@ -14,10 +14,9 @@ namespace TaskUserMonitor.Services
 
         private readonly JsonSerializerOptions _jsonSerializerOptions;
 
-        public ApiService()
+        public ApiService(IHttpClientFactory httpClient)
         {
-            _httpClient = new HttpClient();
-            _httpClient.BaseAddress = new Uri("https://dummyjson.com/");
+            _httpClient = httpClient.CreateClient("DummyJsonClient");
 
             _jsonSerializerOptions = new JsonSerializerOptions
             {

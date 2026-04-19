@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="../TaskUserMonitor.Tests/TaskUserMonitor.Tests.csproj" Id="23f43400-2df5-42b4-8a51-b2f0650909b9" />
   <Project Path="TaskUserMonitor.csproj" />
 </Solution>

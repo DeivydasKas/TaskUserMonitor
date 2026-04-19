@@ -5,19 +5,23 @@ namespace TaskUserMonitor
 {
     public partial class Form1 : Form
     {
-        private readonly ApiService _apiService = new ApiService();
+        private readonly ApiService _apiService;
 
-        private readonly HttpPlayGroundService _playGround = new HttpPlayGroundService();
+        private readonly HttpPlayGroundService _playGround;
 
+        private readonly TodoFilterService _todoFilterService;
         private List<Todo> _allTodos = new List<Todo>();
 
         private readonly ErrorProvider _errorProvider;
 
         private Todo? _selectedTodo;
 
-        public Form1()
+        public Form1(ApiService apiService, HttpPlayGroundService playGroundService, TodoFilterService todoFilterService)
         {
             InitializeComponent();
+            _apiService = apiService;
+            _playGround = playGroundService;
+            _todoFilterService = todoFilterService;
             _errorProvider = new ErrorProvider(this);
             btnLoadTodos.Click += btnLoadTodos_Click;
             dataGridView1.CellClick += dataGridView1_CellContentClick;
@@ -27,6 +31,9 @@ namespace TaskUserMonitor
             cmbStatus.Items.Add("Completed");
             cmbStatus.Items.Add("Not completed");
             cmbStatus.Items.Add("All");
+
+            cmbSort.Items.Add("A-Z");
+            cmbSort.Items.Add("Z-A");
 
             ///////////////////////////
 
@@ -131,46 +138,9 @@ namespace TaskUserMonitor
 
         private void ApplyFilters()
         {
-            string enteredSearhValue = txtSearch.Text.Trim().ToLower();
-            var enteredStatus = cmbStatus.SelectedItem?.ToString() ?? "All";
 
-            bool? status = enteredStatus switch
-            {
-                "Completed" => true,
-                "Not completed" => false,
-                _ => null
-            };
+            var filtertedTodos = _todoFilterService.Filter(_allTodos, txtSearch.Text, cmbStatus.SelectedItem?.ToString());
 
-            if (string.IsNullOrWhiteSpace(enteredSearhValue) && enteredStatus == "All")
-            {
-                dataGridView1.DataSource = null;
-                dataGridView1.DataSource = _allTodos;
-                return;
-            }
-            var filtertedTodos = _allTodos
-                .Where(x =>
-                {
-
-                    bool matchesSearch;
-                    bool matchesStatus;
-
-                    matchesSearch = string.IsNullOrWhiteSpace(enteredSearhValue)
-                    || (!string.IsNullOrWhiteSpace(x.TodoText) && x.TodoText.ToLower().Contains(enteredSearhValue))
-                    || (x.UserId.ToString().Contains(enteredSearhValue));
-
-                    if (status == null)
-                    {
-                        matchesStatus = true;
-                    }
-                    else
-                    {
-                        matchesStatus = (x.Completed == status);
-                    }
-
-
-                    return matchesSearch && matchesStatus;
-                })
-                .ToList();
             dataGridView1.DataSource = null;
             dataGridView1.DataSource = filtertedTodos;
         }
@@ -229,7 +199,7 @@ namespace TaskUserMonitor
             _selectedTodo.Completed = chkCompleted.Checked;
             _selectedTodo.UserId = userId;
             _selectedTodo.TodoText = txtTodoText.Text;
-            
+
 
             dataGridView1.DataSource = null;
             dataGridView1.DataSource = _allTodos;
@@ -267,7 +237,7 @@ namespace TaskUserMonitor
 
         private async void btnPost_Click(object? sender, EventArgs e)
         {
-            var miau = new { Completed = true, TodoText = "miau", userId = 1};
+            var miau = new { Completed = true, TodoText = "miau", userId = 1 };
             var response = await _playGround.SendPostAsync("todos/add", miau);
             MessageBox.Show(response);
         }
@@ -284,6 +254,15 @@ namespace TaskUserMonitor
             var data = new { Completed = true, TodoText = "miau", userId = 1 };
             var response = await _playGround.SendPatchAsync($"todos/1", data);
             MessageBox.Show(response);
+        }
+
+        private void cmbSort_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            var sortType = cmbSort.SelectedItem?.ToString();
+            var sortedTodoList = _todoFilterService.Sort(_allTodos, sortType);
+
+            dataGridView1.DataSource = null;
+            dataGridView1.DataSource = sortedTodoList;
         }
     }
 }
